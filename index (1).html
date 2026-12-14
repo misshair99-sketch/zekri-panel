@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEKRI — Salon paneli</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fa,#0b1433);--card:light-dark(#fff,#131f47);--ink:light-dark(#0b1433,#eef1ff);--mute:light-dark(#5b6487,#a8b0d6);--line:light-dark(#e1e4f0,#23305f);--nav:#0b1433;--pri:#3b4fd8;--acc:#e8452c;--ok:#1f9e7a;--warn:#c98a00;--soft:light-dark(#eceffd,#1b2858)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body,[dir=rtl] input,[dir=rtl] button,[dir=rtl] select,[dir=rtl] textarea{font-family:Vazirmatn,system-ui,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",Vazirmatn,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800}h2{font-size:20px;font-weight:800}h3{font-size:16px}
+.scroll{overflow-x:auto}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+nav{background:var(--nav);color:#eef1ff;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font:800 20px "Red Hat Display",sans-serif;padding:4px 10px 18px}.brand small{display:block;font:500 12px "Red Hat Text",sans-serif;color:#a8b0d6}
+nav button{all:unset;cursor:pointer;padding:11px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
+nav button:hover{background:#1b2858}nav button[aria-current=true]{background:var(--pri)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4fc1c6;outline-offset:2px}
+.pill{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;font-weight:700}
+.navfoot{margin-top:auto;display:flex;gap:6px;padding:10px}
+.navfoot button{all:unset;cursor:pointer;border:1px solid #3b4a85;border-radius:8px;padding:6px 10px;font-size:13px}
+.navfoot button[aria-pressed=true]{background:#eef1ff;color:#0b1433}
+main{padding:24px clamp(14px,3vw,36px) 100px;max-width:1240px;width:100%}
+header.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sub{color:var(--mute);font-size:14px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 32px "Red Hat Display",Vazirmatn,sans-serif}.kpi span{color:var(--mute);font-size:14px}
+.kpi.hot{background:var(--pri);color:#fff;border-color:var(--pri)}.kpi.hot span{color:#dfe3ff}
+.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:5}.brand,.navfoot small{display:none}nav button{flex:none}.navfoot{margin:0}.two{grid-template-columns:1fr}}
+button.b{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 13px;font:inherit;font-size:14px;font-weight:600;min-height:40px}
+button.b.p{background:var(--pri);color:#fff;border-color:var(--pri)}button.b.ok{background:var(--ok);color:#fff;border-color:var(--ok)}button.b.x{color:var(--acc)}button.b.s{padding:5px 9px;min-height:32px;font-size:13px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:start;color:var(--mute);font-weight:600;font-size:12px;padding:8px}td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.st{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.st.req{background:#fff1d6;color:#7a5200}.st.conf{background:#dfe4ff;color:#26339a}.st.done{background:#d5f2e8;color:#11634c}.st.cancel{background:#f1f1f4;color:#5b6487}.st.noshow{background:#fde0db;color:#a1260f}.st.wait{background:#e8f7f8;color:#1c6e72}
+.ch{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;color:#fff}.ch.wa{background:#1f9e7a}.ch.ig{background:#c13584}.ch.tg{background:#2a8bd8}.ch.in{background:#5b6487}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.list>div{padding:10px 0;border-top:1px solid var(--line)}.list>div:first-child{border-top:0}
+.muted{color:var(--mute);font-size:13px}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.inbox{grid-template-columns:minmax(0,300px) minmax(0,1fr)}@media(max-width:700px){.inbox{grid-template-columns:1fr}}
+.conv{all:unset;cursor:pointer;display:block;padding:10px;border-radius:10px}.conv[aria-current=true]{background:var(--soft)}
+.thread{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:6px}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px}.msg.out{align-self:flex-end;background:var(--pri);color:#fff}.msg small{display:block;font-size:11px;opacity:.75}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+dialog{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(480px,94vw)}dialog::backdrop{background:#0b143399}
+.form{display:grid;gap:10px}.form .row>label{flex:1 1 140px}
+.fab{position:fixed;inset-inline-end:20px;bottom:20px;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:14px 20px;font:700 15px inherit;cursor:pointer;box-shadow:0 8px 24px #0b143355;z-index:9}
+.asst{position:fixed;inset-inline-end:20px;bottom:84px;width:min(380px,92vw);z-index:9;display:none}.asst.on{display:block}
+#asForm,#replyF,#noteF{flex-wrap:nowrap}#asForm input,#replyF input,#noteF input{flex:1}
+.asst .log{max-height:260px;overflow:auto;display:grid;gap:8px;margin:10px 0;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#0b1433;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none}
+.demo{font-size:12px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+[hidden]{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--nav)}
+.login .card{width:min(400px,100%)}
+.login h1{font-size:28px}
+.err{color:var(--acc);font-size:14px;min-height:20px}
+.empty{color:var(--mute);padding:16px 0}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.addrow input{flex:1 1 120px}
+</style>
+</head>
+<body>
+<div id="auth" class="login" hidden>
+  <form class="card form" id="loginF">
+    <h1>ZEKRI</h1>
+    <p class="muted" id="lgSub">Salon paneline giriş</p>
+    <label><span id="lgE">E-posta</span><input type="email" id="lgEmail" autocomplete="username" required></label>
+    <label id="lgPwL"><span id="lgP">Şifre</span><input type="password" id="lgPw" autocomplete="current-password"></label>
+    <p class="err" id="lgErr"></p>
+    <button class="b p" id="lgBtn">Giriş yap</button>
+    <button class="b" type="button" id="lgForgot">Şifremi unuttum</button>
+    <div class="row"><button class="b s" type="button" data-lang="tr">TR</button><button class="b s" type="button" data-lang="fa">FA</button></div>
+  </form>
+  <form class="card form" id="newPwF" hidden>
+    <h1 id="npT">Yeni şifre</h1>
+    <label><span id="npL">Yeni şifre (en az 8 karakter)</span><input type="password" id="npPw" minlength="8" autocomplete="new-password" required></label>
+    <p class="err" id="npErr"></p>
+    <button class="b p" id="npBtn">Kaydet</button>
+  </form>
+</div>
+<div class="app" id="app" hidden>
+<nav aria-label="Menu">
+  <div class="brand">ZEKRI<small id="salonName"></small></div>
+  <div id="navItems" style="display:contents"></div>
+  <div class="navfoot"><button id="lTr" aria-pressed="true">TR</button><button id="lFa" aria-pressed="false">FA</button><button id="logout">⎋</button></div>
+</nav>
+<main id="main"><p>…</p></main>
+</div>
+<button class="fab" id="fab" hidden>Asistan</button>
+<div class="asst card" id="asst" role="dialog" aria-label="Asistan">
+  <div class="row sp"><h3 id="asTitle">Asistan</h3><button class="b s" id="asClose">✕</button></div>
+  <div class="log" id="asLog"></div>
+  <form id="asForm" class="row"><input id="asIn" autocomplete="off"><button class="b p">↵</button></form>
+  <p class="note" id="asNote"></p>
+</div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://zchmizereowcdmpmwjgv.supabase.co';
+const SB_KEY='sb_publishable_4OIqe9mvaMlOoxgxD-LN9g_wzgKtETJ';
+const sb=supabase.createClient(SB_URL,SB_KEY,{db:{schema:'zekri'}});
+
+const T={
+tr:{home:'Ana sayfa',appts:'Randevular',inbox:'Gelen kutusu',cust:'Müşteriler',cash:'Kasa',settings:'Ayarlar',asst:'Asistan',
+today:'Bugün',todayAppts:'Bugünkü randevu',pending:'Onay bekleyen talep',collected:'Bugün tahsil edilen',unread:'Son 24 saatte gelen mesaj',
+prio:'Bugünün öncelikleri',noPrio:'Bekleyen iş yok.',approve:'Onayla',reject:'Reddet',complete:'Tamamla',cancelA:'İptal',noshow:'Gelmedi',
+st_requested:'Talep',st_confirmed:'Onaylandı',st_completed:'Tamamlandı',st_cancelled:'İptal',st_no_show:'Gelmedi',st_awaiting_reply:'Yanıt bekleniyor',
+time:'Saat',customer:'Müşteri',service:'Hizmet',staff:'Personel',status:'Durum',actions:'İşlem',price:'Fiyat',
+newAppt:'Yeni randevu',save:'Kaydet',close:'Kapat',date:'Tarih',phone:'Telefon',name:'Ad soyad',newCust:'Yeni müşteri',
+conflict:'Bu saatte personelin başka randevusu var.',saved:'Kaydedildi',failed:'Kaydedilemedi: ',
+morning:'Sabah raporu (Telegram önizleme)',reply:'Yanıt yaz…',send:'Kaydet',inboxNote:'Mesajlar bot bağlandığında buraya gelir. Buradan yazılan yanıt şimdilik yalnızca kayda geçer, müşteriye gönderilmez.',
+search:'Ara…',notes:'Notlar ve formül',addNote:'Not ekle',history:'Geçmiş',consent:'Kampanya mesajı izni',yes:'Var',no:'Yok',visits:'ziyaret',
+pay:'Ödeme al',method:'Yöntem',cash_m:'Nakit',card:'Kart',transfer:'Havale',deposit:'Kapora',amount:'Tutar',
+daySum:'Gün sonu özeti',services:'Yapılan hizmet tutarı',received:'Tahsil edilen',open:'Açık bakiye',commission:'Prim (kazanılan)',byMethod:'Yönteme göre',
+svcPrices:'Hizmetler ve fiyatlar',dur:'Süre (dk)',staffList:'Personel ve prim',rate:'Prim %',add:'Ekle',channels:'Kanallar',
+connected:'Bağlı',pendingC:'Beklemede',cost:'Küçük maliyetli özellikler',
+f_rem:'WhatsApp randevu hatırlatma',f_rem_c:'Mesaj başı ~1–2 sent',f_voice:'Sesli mesajı yazıya çevirme',f_voice_c:'Ayda ~1–3 $',f_cal:'Google Takvim senkronu',f_cal_c:'0–10 $/ay',f_morn:'Telegram sabah raporu',f_morn_c:'<1 $/ay',f_dom:'Özel alan adı',f_dom_c:'Yılda ~10–15 $',f_cmd:'Telegram üzerinden sesli komut',f_cmd_c:'Sesli komut metne çevrilir, onaydan sonra uygulanır',
+asHello:'Merhaba! Kısa bir komut yazın. Örnek: “Elif’in randevusunu yarın 16:00’ya taşı”, “Kesim fiyatı 600 olsun”, “Bugünün özeti”.',
+asNote:'Her değişiklik uygulanmadan önce onay ister. Sesli komut Telegram üzerinden eklenecek.',
+asConfirm:'Uygulansın mı?',apply:'Uygula',dont:'Vazgeç',asUnknown:'Anlayamadım. Randevu taşıma, fiyat değiştirme veya özet isteyebilirsiniz.',asDone:'Uygulandı.',asNone:'Bu isimde aktif randevu bulamadım.',
+waNote:'WhatsApp: Meta hesabı bağlı; gelen mesajlar Chatloom desteği tarafından inceleniyor.',
+prev:'Önceki gün',next:'Sonraki gün',missing:'tamamlandı ama ödeme eksik',loading:'Yükleniyor…',noBiz:'Bu hesap bir işletmeye bağlı değil.',
+login:'Giriş yap',forgot:'Şifremi unuttum',email:'E-posta',pw:'Şifre',badLogin:'E-posta veya şifre hatalı.',resetSent:'Şifre sıfırlama bağlantısı e-postanıza gönderildi.',needEmail:'Önce e-postanızı yazın.',newPw:'Yeni şifre',newPwL:'Yeni şifre (en az 8 karakter)',pwSaved:'Şifre kaydedildi.',sub:'Salon paneline giriş'},
+fa:{home:'خانه',appts:'نوبت‌ها',inbox:'پیام‌ها',cust:'مشتری‌ها',cash:'صندوق',settings:'تنظیمات',asst:'دستیار',
+today:'امروز',todayAppts:'نوبت امروز',pending:'درخواست منتظر تأیید',collected:'دریافتی امروز',unread:'پیام‌های ۲۴ ساعت اخیر',
+prio:'اولویت‌های امروز',noPrio:'کار معطلی نیست.',approve:'تأیید',reject:'رد',complete:'انجام شد',cancelA:'لغو',noshow:'نیامد',
+st_requested:'درخواست',st_confirmed:'تأییدشده',st_completed:'انجام‌شده',st_cancelled:'لغو',st_no_show:'نیامد',st_awaiting_reply:'منتظر پاسخ',
+time:'ساعت',customer:'مشتری',service:'خدمت',staff:'آرایشگر',status:'وضعیت',actions:'اقدام',price:'قیمت',
+newAppt:'نوبت جدید',save:'ذخیره',close:'بستن',date:'تاریخ',phone:'تلفن',name:'نام و نام خانوادگی',newCust:'مشتری جدید',
+conflict:'این آرایشگر در این ساعت نوبت دیگری دارد.',saved:'ذخیره شد',failed:'ذخیره نشد: ',
+morning:'گزارش صبحگاهی (پیش‌نمایش تلگرام)',reply:'پاسخ بنویسید…',send:'ثبت',inboxNote:'وقتی بات وصل شود، پیام‌ها اینجا می‌آیند. پاسخی که اینجا می‌نویسید فعلاً فقط ثبت می‌شود و برای مشتری فرستاده نمی‌شود.',
+search:'جست‌وجو…',notes:'یادداشت و فرمول',addNote:'افزودن یادداشت',history:'سابقه',consent:'اجازه‌ی پیام تبلیغاتی',yes:'دارد',no:'ندارد',visits:'مراجعه',
+pay:'ثبت پرداخت',method:'روش',cash_m:'نقد',card:'کارت',transfer:'انتقال',deposit:'بیعانه',amount:'مبلغ',
+daySum:'خلاصه‌ی پایان روز',services:'مبلغ خدمات انجام‌شده',received:'دریافتی',open:'مانده',commission:'پورسانت (کسب‌شده)',byMethod:'به تفکیک روش',
+svcPrices:'خدمات و قیمت‌ها',dur:'مدت (دقیقه)',staffList:'کارکنان و پورسانت',rate:'پورسانت %',add:'افزودن',channels:'کانال‌ها',
+connected:'وصل',pendingC:'در انتظار',cost:'قابلیت‌های کم‌هزینه',
+f_rem:'یادآوری نوبت در واتساپ',f_rem_c:'هر پیام حدود ۱ تا ۲ سنت',f_voice:'تبدیل پیام صوتی به متن',f_voice_c:'ماهی حدود ۱ تا ۳ دلار',f_cal:'همگام‌سازی تقویم گوگل',f_cal_c:'۰ تا ۱۰ دلار در ماه',f_morn:'گزارش صبحگاهی تلگرام',f_morn_c:'کمتر از ۱ دلار در ماه',f_dom:'دامنه‌ی اختصاصی',f_dom_c:'سالی حدود ۱۰ تا ۱۵ دلار',f_cmd:'فرمان صوتی در تلگرام',f_cmd_c:'پیام صوتی به متن تبدیل و بعد از تأیید اجرا می‌شود',
+asHello:'سلام! یک دستور کوتاه بنویسید. مثلاً «نوبت الیف را ببر فردا ساعت ۱۶»، «قیمت کوتاهی ۶۰۰ شود»، «خلاصه‌ی امروز».',
+asNote:'هر تغییر قبل از اجرا تأیید می‌خواهد. فرمان صوتی از طریق تلگرام اضافه می‌شود.',
+asConfirm:'اجرا شود؟',apply:'اجرا',dont:'نه',asUnknown:'متوجه نشدم. می‌توانید نوبت جابه‌جا کنید، قیمت عوض کنید یا خلاصه بخواهید.',asDone:'انجام شد.',asNone:'نوبت فعالی با این اسم پیدا نکردم.',
+waNote:'واتساپ: حساب متا وصل است؛ پیام‌های ورودی در دست بررسی پشتیبانی چتلوم.',
+prev:'روز قبل',next:'روز بعد',missing:'انجام شده ولی پرداخت کامل نیست',loading:'در حال بارگذاری…',noBiz:'این حساب به هیچ سالنی وصل نیست.',
+login:'ورود',forgot:'رمز را فراموش کرده‌ام',email:'ایمیل',pw:'رمز',badLogin:'ایمیل یا رمز اشتباه است.',resetSent:'لینک تعیین رمز جدید به ایمیلتان فرستاده شد.',needEmail:'اول ایمیلتان را بنویسید.',newPw:'رمز جدید',newPwL:'رمز جدید (حداقل ۸ حرف)',pwSaved:'رمز ذخیره شد.',sub:'ورود به پنل سالن'}};
+let L='tr';try{L=localStorage.getItem('zekri-lang')||'tr'}catch(e){}
+const t=k=>T[L][k]??k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=dkey(new Date());
+const addDays=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
+const toISO=(d,h)=>{const[y,m,dd]=d.split('-').map(Number);const[H,M]=h.split(':').map(Number);return new Date(y,m-1,dd,H,M).toISOString()};
+const loc=L=>L==='fa'?'fa-IR':'tr-TR';
+const money=k=>new Intl.NumberFormat(loc(L)).format(Math.round(k/100))+' TL';
+const num=n=>new Intl.NumberFormat(loc(L)).format(n);
+const toast=m=>{const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)};
+const MAP={cash:'cash_m',card:'card',transfer:'transfer',deposit:'deposit'};
+
+let S=null,view=(location.hash||'#home').slice(1),day=TODAY,openConv=null,openCust=null,custQ='';
+const by=(arr,id)=>S[arr].find(x=>x.id===id)||{};
+const svcName=id=>by('services',id).name||'—';
+const ACTIVE=['requested','confirmed','awaiting_reply'];
+
+async function q(p){const{data,error}=await p;if(error)throw error;return data}
+async function load(){
+  const from=new Date(Date.now()-90*864e5).toISOString();
+  const [biz,staff,services,customers,appts,records,payments,notes,msgs]=await Promise.all([
+    q(sb.from('businesses').select('*').limit(1)),q(sb.from('staff').select('*').order('name')),q(sb.from('services').select('*').order('name')),
+    q(sb.from('customers').select('*').order('name').limit(2000)),q(sb.from('appointments').select('*').gte('starts_at',from).order('starts_at').limit(3000)),
+    q(sb.from('service_records').select('*').gte('completed_at',from).limit(3000)),q(sb.from('payments').select('*').gte('created_at',from).limit(5000)),
+    q(sb.from('customer_notes').select('*').order('created_at').limit(3000)),q(sb.from('messages').select('*').order('created_at').limit(1000))]);
+  if(!biz.length){S=null;return false}
+  appts.forEach(a=>{const s=new Date(a.starts_at);a.d=dkey(s);a.t=`${pad(s.getHours())}:${pad(s.getMinutes())}`});
+  S={biz:biz[0],staff,services,customers,appts,records,payments,notes,msgs};return true;
+}
+const recFor=aid=>S.records.find(r=>r.appointment_id===aid);
+const paidRec=rid=>S.payments.filter(p=>p.service_record_id===rid).reduce((s,p)=>s+(p.kind==='refund'?-1:1)*p.amount_minor,0);
+const dueFor=a=>{const r=recFor(a.id);return r?r.price_minor-paidRec(r.id):0};
+const payDay=p=>dkey(new Date(p.created_at));
+
+const VIEWS=['home','appts','inbox','cust','cash','settings'];
+function nav(){
+  const pend=S.appts.filter(a=>a.status==='requested').length;
+  $('navItems').innerHTML=VIEWS.map(v=>`<button data-v="${v}" aria-current="${v===view}">${t(v)}${v==='appts'&&pend?`<span class="pill">${num(pend)}</span>`:''}</button>`).join('');
+}
+function i18nStatic(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='fa'?'rtl':'ltr';
+  $('fab').textContent=t('asst');$('asTitle').textContent=t('asst');$('asNote').textContent=t('asNote');$('asIn').placeholder=t('asst')+'…';
+  $('lTr').setAttribute('aria-pressed',L==='tr');$('lFa').setAttribute('aria-pressed',L==='fa');
+  $('lgSub').textContent=t('sub');$('lgE').textContent=t('email');$('lgP').textContent=t('pw');$('lgBtn').textContent=t('login');$('lgForgot').textContent=t('forgot');
+  $('npT').textContent=t('newPw');$('npL').textContent=t('newPwL');$('npBtn').textContent=t('save');
+}
+function render(){
+  i18nStatic();if(!S)return;
+  if(!VIEWS.includes(view))view='home';
+  $('salonName').textContent=[S.biz.name,S.biz.city].filter(Boolean).join(' · ');
+  nav();$('main').innerHTML=({home,appts,inbox,cust,cash,settings})[view]();
+}
+const dateLabel=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(loc(L),{weekday:'long',day:'numeric',month:'long'})};
+const head=(title,extra='')=>`<header class="top"><div><h1>${title}</h1><div class="sub">${esc(dateLabel(TODAY))}</div></div><div class="row">${extra}</div></header>`;
+const stB=st=>`<span class="st ${({requested:'req',confirmed:'conf',completed:'done',cancelled:'cancel',no_show:'noshow',awaiting_reply:'wait'})[st]}">${t('st_'+st)}</span>`;
+const chB=c=>`<span class="ch ${({whatsapp:'wa',instagram:'ig',telegram:'tg'})[c]||'in'}">${({whatsapp:'WA',instagram:'IG',telegram:'TG'})[c]||'Salon'}</span>`;
+const minOf=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+
+function acts(a){
+  const id=a.id;
+  if(a.status==='requested')return `<button class="b s ok" data-act="approve" data-id="${id}">${t('approve')}</button><button class="b s x" data-act="cancel" data-id="${id}">${t('reject')}</button>`;
+  if(a.status==='confirmed'||a.status==='awaiting_reply')return `<button class="b s p" data-act="complete" data-id="${id}">${t('complete')}</button><button class="b s" data-act="noshow" data-id="${id}">${t('noshow')}</button><button class="b s x" data-act="cancel" data-id="${id}">${t('cancelA')}</button>`;
+  if(a.status==='completed'&&dueFor(a)>0)return `<button class="b s p" data-act="pay" data-id="${id}">${t('pay')}</button>`;
+  return '';
+}
+function table(list){
+  if(!list.length)return `<p class="empty">—</p>`;
+  return `<div class="scroll"><table class="stack"><thead><tr><th>${t('time')}</th><th>${t('customer')}</th><th>${t('service')}</th><th>${t('staff')}</th><th>${t('status')}</th><th>${t('actions')}</th></tr></thead><tbody>${
+  [...list].sort((a,b)=>minOf(a.t)-minOf(b.t)).map(a=>`<tr><td><b>${esc(a.t)}</b></td><td>${chB(a.channel)} ${esc(by('customers',a.customer_id).name)}</td><td>${esc(svcName(a.service_id))}</td><td>${esc(by('staff',a.staff_id).name)}</td><td>${stB(a.status)}</td><td><div class="row">${acts(a)}</div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function home(){
+  const td=S.appts.filter(a=>a.d===TODAY&&a.status!=='cancelled');
+  const pend=S.appts.filter(a=>a.status==='requested');
+  const col=S.payments.filter(p=>payDay(p)===TODAY).reduce((s,p)=>s+(p.kind==='refund'?-1:1)*p.amount_minor,0);
+  const recent=S.msgs.filter(m=>m.direction==='in'&&Date.now()-new Date(m.created_at)<864e5);
+  const miss=S.appts.filter(a=>a.status==='completed'&&a.d===TODAY&&dueFor(a)>0);
+  const prio=[...pend.map(a=>`<div class="row sp"><span>${stB('requested')} ${esc(by('customers',a.customer_id).name)} · ${esc(svcName(a.service_id))} · ${esc(a.d===TODAY?a.t:a.d+' '+a.t)}</span><span class="row">${acts(a)}</span></div>`),
+    ...miss.map(a=>`<div class="row sp"><span>${esc(by('customers',a.customer_id).name)} — ${t('missing')}</span><button class="b s p" data-act="pay" data-id="${a.id}">${t('pay')}</button></div>`)];
+  const nx=td.filter(a=>ACTIVE.includes(a.status)).sort((a,b)=>minOf(a.t)-minOf(b.t));
+  const rep=[dateLabel(TODAY),`${t('todayAppts')}: ${num(td.length)}`,`${t('pending')}: ${num(pend.length)}`,...nx.slice(0,4).map(a=>`• ${a.t} ${by('customers',a.customer_id).name} — ${svcName(a.service_id)}`)];
+  return head(t('home'),`<button class="b p" data-act="new">${t('newAppt')}</button>`)+`<div class="grid kpis">
+  <div class="card kpi"><b>${num(td.length)}</b><span>${t('todayAppts')}</span></div>
+  <div class="card kpi ${pend.length?'hot':''}"><b>${num(pend.length)}</b><span>${t('pending')}</span></div>
+  <div class="card kpi"><b>${money(col)}</b><span>${t('collected')}</span></div>
+  <div class="card kpi"><b>${num(recent.length)}</b><span>${t('unread')}</span></div></div>
+  <div class="grid two" style="margin-top:14px"><div class="card"><h2>${t('prio')}</h2><div class="list" style="margin-top:8px">${prio.join('')||`<div class="muted">${t('noPrio')}</div>`}</div></div>
+  <div class="card"><h2>${t('morning')}</h2><div class="msg" style="max-width:100%;margin-top:10px;white-space:pre-line">${esc(rep.join('\n'))}</div></div></div>`;
+}
+function appts(){
+  return head(t('appts'),`<button class="b" data-day="-1" aria-label="${t('prev')}">‹</button><button class="b" data-day="0">${t('today')}</button><button class="b" data-day="1" aria-label="${t('next')}">›</button><button class="b p" data-act="new">${t('newAppt')}</button>`)+
+  `<div class="card"><h2 style="margin-bottom:8px">${esc(dateLabel(day))}</h2>${table(S.appts.filter(a=>a.d===day))}</div>`;
+}
+function inbox(){
+  const convs={};S.msgs.forEach(m=>{const k=(m.customer_id||'?')+'|'+m.channel;(convs[k]=convs[k]||[]).push(m)});
+  const keys=Object.keys(convs).sort((a,b)=>new Date(convs[b].at(-1).created_at)-new Date(convs[a].at(-1).created_at));
+  if(!openConv||!convs[openConv])openConv=keys[0]||null;
+  const c=openConv&&convs[openConv];
+  const nm=k=>by('customers',k.split('|')[0]).name||'—';
+  return head(t('inbox'))+`<p class="note">${t('inboxNote')}</p><div class="grid inbox" style="margin-top:10px"><div class="card">${keys.map(k=>`<button class="conv" data-conv="${esc(k)}" aria-current="${k===openConv}"><div class="row sp"><b>${esc(nm(k))}</b>${chB(k.split('|')[1])}</div><div class="muted">${esc((convs[k].at(-1).body||'').slice(0,60))}</div></button>`).join('')||`<p class="empty">—</p>`}</div>
+  <div class="card">${c?`<h2>${esc(nm(openConv))} ${chB(openConv.split('|')[1])}</h2><div class="thread">${c.map(m=>`<div class="msg ${m.direction==='out'?'out':''}">${m.direction==='out'?`<small>${m.sender==='bot'?'Bot':''}</small>`:''}${esc(m.body)}</div>`).join('')}</div>
+  <form class="row" id="replyF" style="margin-top:10px"><input id="replyIn" placeholder="${t('reply')}"><button class="b p">${t('send')}</button></form>`:`<p class="empty">—</p>`}</div></div>`;
+}
+function cust(){
+  const qq=custQ.toLocaleLowerCase('tr');const list=S.customers.filter(c=>(c.name+' '+(c.phone||'')).toLocaleLowerCase('tr').includes(qq));
+  const c=openCust&&by('customers',openCust);
+  const hist=c?S.appts.filter(a=>a.customer_id===c.id).sort((a,b)=>b.starts_at.localeCompare(a.starts_at)):[];
+  const ns=c?S.notes.filter(n=>n.customer_id===c.id):[];
+  return head(t('cust'))+`<div class="grid inbox"><div class="card"><input id="custQ" placeholder="${t('search')}" value="${esc(custQ)}"><div class="list" style="margin-top:8px">${list.map(x=>`<div><button class="conv" data-cust="${x.id}" aria-current="${x.id===openCust}"><b>${esc(x.name)}</b><div class="muted">${esc(x.phone||'')} · ${num(S.appts.filter(a=>a.customer_id===x.id&&a.status==='completed').length)} ${t('visits')}</div></button></div>`).join('')||`<p class="empty">—</p>`}</div></div>
+  <div class="card">${c&&c.id?`<h2>${esc(c.name)}</h2><p class="muted">${esc(c.phone||'')} · ${t('consent')}: <b>${c.marketing_consent?t('yes'):t('no')}</b></p>
+  <h3 style="margin-top:14px">${t('notes')}</h3><div class="list">${ns.map(n=>`<div>${esc(n.body)} <span class="muted">${n.verified?'✓':'(?)'}</span></div>`).join('')||'<div class="muted">—</div>'}</div>
+  <form class="row" id="noteF" style="margin-top:8px"><input id="noteIn" placeholder="${t('addNote')}"><button class="b">${t('save')}</button></form>
+  <h3 style="margin-top:16px">${t('history')}</h3><div class="list">${hist.map(a=>`<div class="row sp"><span>${esc(a.d)} · ${esc(svcName(a.service_id))} · ${esc(by('staff',a.staff_id).name)}</span>${stB(a.status)}</div>`).join('')||'<div class="muted">—</div>'}</div>`:`<p class="muted">${t('cust')} →</p>`}</div></div>`;
+}
+function cash(){
+  const recs=S.records.filter(r=>dkey(new Date(r.completed_at))===TODAY);
+  const tot=recs.reduce((s,r)=>s+r.price_minor,0);
+  const pays=S.payments.filter(p=>payDay(p)===TODAY);const rec=pays.reduce((s,p)=>s+(p.kind==='refund'?-1:1)*p.amount_minor,0);
+  const openBal=S.records.reduce((s,r)=>s+Math.max(0,r.price_minor-paidRec(r.id)),0);
+  const meth=Object.keys(MAP).map(m=>[m,pays.filter(p=>p.method===m).reduce((s,p)=>s+p.amount_minor,0)]);const mx=Math.max(1,...meth.map(x=>x[1]));
+  const comm=S.staff.map(p=>[p,recs.filter(r=>r.staff_id===p.id).reduce((s,r)=>s+Math.round(r.price_minor*p.commission_pct/100),0)]);
+  return head(t('cash'))+`<div class="grid kpis"><div class="card kpi"><b>${money(tot)}</b><span>${t('services')}</span></div><div class="card kpi"><b>${money(rec)}</b><span>${t('received')}</span></div><div class="card kpi ${openBal?'hot':''}"><b>${money(openBal)}</b><span>${t('open')}</span></div></div>
+  <div class="grid two" style="margin-top:14px"><div class="card"><h2>${t('daySum')}</h2>${table(S.appts.filter(a=>a.d===TODAY&&a.status==='completed'))}<h3 style="margin-top:14px">${t('byMethod')}</h3>${meth.map(([m,v])=>`<div style="margin-top:8px"><div class="row sp"><span>${t(MAP[m])}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
+  <div class="card"><h2>${t('commission')}</h2><div class="list" style="margin-top:8px">${comm.map(([p,v])=>`<div class="row sp"><span>${esc(p.name)} <span class="muted">%${num(p.commission_pct)}</span></span><b>${money(v)}</b></div>`).join('')}</div></div></div>`;
+}
+let feats={rem:1,voice:1,cal:1,morn:1,dom:1,cmd:1};try{Object.assign(feats,JSON.parse(localStorage.getItem('zekri-feats')||'{}'))}catch(e){}
+function settings(){
+  const F=[['rem','f_rem','f_rem_c'],['voice','f_voice','f_voice_c'],['cal','f_cal','f_cal_c'],['morn','f_morn','f_morn_c'],['dom','f_dom','f_dom_c'],['cmd','f_cmd','f_cmd_c']];
+  return head(t('settings'))+`<div class="grid two"><div class="card"><h2>${t('svcPrices')}</h2><div class="scroll"><table><thead><tr><th>${t('service')}</th><th>${t('dur')}</th><th>${t('price')} (TL)</th></tr></thead><tbody>${S.services.map(s=>`<tr><td>${esc(s.name)}</td><td><input type="number" min="5" step="5" value="${s.duration_min}" data-sdur="${s.id}" style="max-width:90px"></td><td><input type="number" min="0" step="50" value="${s.price_minor/100}" data-sprice="${s.id}" style="max-width:120px"></td></tr>`).join('')}</tbody></table></div>
+  <form class="addrow" id="addSvcF"><input id="nsName" placeholder="${t('service')}" required><input id="nsDur" type="number" min="5" step="5" placeholder="${t('dur')}" required><input id="nsPrice" type="number" min="0" step="50" placeholder="TL" required><button class="b">${t('add')}</button></form>
+  <h2 style="margin-top:18px">${t('staffList')}</h2><div class="list">${S.staff.map(p=>`<div class="row sp"><span>${esc(p.name)}</span><label style="width:110px">${t('rate')}<input type="number" min="0" max="100" value="${p.commission_pct}" data-rate="${p.id}"></label></div>`).join('')}</div>
+  <form class="addrow" id="addStF"><input id="nstName" placeholder="${t('staff')}" required><input id="nstRate" type="number" min="0" max="100" placeholder="%" required><button class="b">${t('add')}</button></form></div>
+  <div class="card"><h2>${t('channels')}</h2><div class="list">${[['telegram','Telegram',1],['instagram','Instagram · zekrii.media',1],['whatsapp','WhatsApp · +90 582 212 40 97',0]].map(([c,n,ok])=>`<div class="row sp"><span>${chB(c)} ${esc(n)}</span><span class="st ${ok?'done':'req'}">${ok?t('connected'):t('pendingC')}</span></div>`).join('')}</div><p class="note">${t('waNote')}</p>
+  <h2 style="margin-top:18px">${t('cost')}</h2><div class="list">${F.map(([k,n,c])=>`<div class="row sp"><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" data-feat="${k}" ${feats[k]?'checked':''} style="width:20px;height:20px">${t(n)}</label><span class="muted">${t(c)}</span></div>`).join('')}</div></div></div>`;
+}
+function newApptDlg(){
+  const o=(arr,lab)=>arr.map(x=>`<option value="${x.id}">${esc(lab(x))}</option>`).join('');
+  $('dlgBody').innerHTML=`<form class="form" id="apF"><h2>${t('newAppt')}</h2>
+  <label>${t('customer')}<select id="fC"><option value="__new">+ ${t('newCust')}</option>${o(S.customers,x=>x.name+(x.phone?' · '+x.phone:''))}</select></label>
+  <div class="row" id="fNew"><label>${t('name')}<input id="fN"></label><label>${t('phone')}<input id="fP" inputmode="tel"></label></div>
+  <label>${t('service')}<select id="fS">${o(S.services.filter(s=>s.active),x=>x.name+' · '+money(x.price_minor))}</select></label>
+  <label>${t('staff')}<select id="fT">${o(S.staff.filter(s=>s.active),x=>x.name)}</select></label>
+  <div class="row"><label>${t('date')}<input type="date" id="fD" value="${day}"></label><label>${t('time')}<input type="time" id="fH" value="12:00" step="900"></label></div>
+  <p class="err" id="fErr"></p>
+  <div class="row"><button class="b p">${t('save')}</button><button class="b" type="button" data-close>${t('close')}</button></div></form>`;
+  $('dlg').showModal();
+}
+function payDlg(id){
+  const a=by('appts',id);const due=dueFor(a);
+  $('dlgBody').innerHTML=`<form class="form" id="payF" data-id="${id}"><h2>${t('pay')}</h2><p>${esc(by('customers',a.customer_id).name)} · ${esc(svcName(a.service_id))}</p>
+  <label>${t('amount')} (TL)<input type="number" id="pA" min="1" step="1" value="${due/100}"></label>
+  <label>${t('method')}<select id="pM">${Object.keys(MAP).map(m=>`<option value="${m}">${t(MAP[m])}</option>`).join('')}</select></label>
+  <p class="err" id="pErr"></p>
+  <div class="row"><button class="b p">${t('save')}</button><button class="b" type="button" data-close>${t('close')}</button></div></form>`;
+  $('dlg').showModal();
+}
+const errMsg=e=>e&&(e.code==='23P01'?t('conflict'):t('failed')+(e.message||e));
+async function refresh(){try{await load()}catch(e){toast(t('failed')+e.message)}render()}
+async function mutate(p,ok=t('saved')){try{await q(p);toast(ok);await refresh();return true}catch(e){toast(errMsg(e));return false}}
+
+// Assistant
+let pending=null;
+const log=(h,me)=>{$('asLog').insertAdjacentHTML('beforeend',`<div class="msg ${me?'out':''}">${h}</div>`);$('asLog').scrollTop=1e6};
+const faNum=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function parse(raw){
+  const s=faNum(raw).toLocaleLowerCase('tr');
+  if(/özet|خلاصه/.test(s)){const td=S.appts.filter(a=>a.d===TODAY&&a.status!=='cancelled');return{info:`${t('todayAppts')}: ${num(td.length)} · ${t('pending')}: ${num(S.appts.filter(a=>a.status==='requested').length)}`}}
+  const tm=s.match(/(\d{1,2})[:.](\d{2})|saat (\d{1,2})|ساعت (\d{1,2})/);
+  const cu=S.customers.find(c=>{const f=c.name.split(' ')[0].toLocaleLowerCase('tr');return f.length>1&&s.includes(f)});
+  if(cu&&tm&&/taşı|ertele|ببر|جابه|منتقل/.test(s)){
+    const a=S.appts.filter(x=>x.customer_id===cu.id&&ACTIVE.includes(x.status)).sort((x,y)=>x.starts_at.localeCompare(y.starts_at))[0];
+    if(!a)return{info:t('asNone')};
+    const d=/yarın|فردا/.test(s)?addDays(TODAY,1):/bugün|امروز/.test(s)?TODAY:a.d;
+    const h=`${pad(+(tm[1]||tm[3]||tm[4]))}:${tm[2]||'00'}`;
+    const dur=new Date(a.ends_at)-new Date(a.starts_at);const st=toISO(d,h);
+    return{desc:`${cu.name}: ${a.d} ${a.t} → ${d} ${h}`,run:()=>sb.from('appointments').update({starts_at:st,ends_at:new Date(new Date(st).getTime()+dur).toISOString()}).eq('id',a.id)};
+  }
+  const sv=S.services.find(x=>x.name.toLocaleLowerCase('tr').split(' ').some(w=>w.length>2&&s.includes(w.slice(0,5))))||(/کوتاهی/.test(s)&&S.services.find(x=>/kesim/i.test(x.name)))||(/کراتین/.test(s)&&S.services.find(x=>/keratin/i.test(x.name)))||(/مانیکور/.test(s)&&S.services.find(x=>/manik/i.test(x.name)));
+  const n=s.match(/(\d{2,6})/);
+  if(sv&&n&&/fiyat|قیمت|olsun|شود/.test(s))return{desc:`${sv.name}: ${money(sv.price_minor)} → ${money(+n[1]*100)}`,run:()=>sb.from('services').update({price_minor:+n[1]*100}).eq('id',sv.id)};
+  return{info:t('asUnknown')};
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lang){L=b.dataset.lang;try{localStorage.setItem('zekri-lang',L)}catch(x){}i18nStatic();return}
+  if(b.dataset.v){view=b.dataset.v;location.hash=view;render();scrollTo(0,0);return}
+  if(b.dataset.conv){openConv=b.dataset.conv;render();return}
+  if(b.dataset.cust){openCust=b.dataset.cust;render();return}
+  if(b.dataset.day){day=b.dataset.day==='0'?TODAY:addDays(day,+b.dataset.day);render();return}
+  if(b.hasAttribute('data-close')){$('dlg').close();return}
+  if(b.dataset.cmd){const p=pending;pending=null;b.parentElement.remove();if(b.dataset.cmd==='yes'&&p){try{await q(p.run());log(esc(t('asDone')));await refresh()}catch(x){log(esc(errMsg(x)))}}else log(esc(t('dont')));return}
+  const act=b.dataset.act,id=b.dataset.id;if(!act)return;
+  const a=id&&by('appts',id);
+  if(act==='approve')await mutate(sb.from('appointments').update({status:'confirmed'}).eq('id',id));
+  else if(act==='cancel')await mutate(sb.from('appointments').update({status:'cancelled'}).eq('id',id));
+  else if(act==='noshow')await mutate(sb.from('appointments').update({status:'no_show'}).eq('id',id));
+  else if(act==='complete'){
+    try{await q(sb.from('appointments').update({status:'completed'}).eq('id',id));
+      if(!recFor(id))await q(sb.from('service_records').insert({business_id:S.biz.id,appointment_id:id,customer_id:a.customer_id,staff_id:a.staff_id,service_id:a.service_id,price_minor:by('services',a.service_id).price_minor}));
+      await refresh();payDlg(id)}catch(x){toast(errMsg(x))}}
+  else if(act==='pay')payDlg(id);
+  else if(act==='new')newApptDlg();
+});
+document.addEventListener('change',e=>{const x=e.target;
+  if(x.id==='fC')$('fNew').hidden=x.value!=='__new';
+  if(x.dataset.feat){feats[x.dataset.feat]=x.checked?1:0;try{localStorage.setItem('zekri-feats',JSON.stringify(feats))}catch(z){}}
+  if(x.dataset.sprice){const v=Math.round(+x.value*100);if(v>=0)mutate(sb.from('services').update({price_minor:v}).eq('id',x.dataset.sprice))}
+  if(x.dataset.sdur){const v=+x.value;if(v>0)mutate(sb.from('services').update({duration_min:v}).eq('id',x.dataset.sdur))}
+  if(x.dataset.rate){const v=+x.value;if(v>=0&&v<=100)mutate(sb.from('staff').update({commission_pct:v}).eq('id',x.dataset.rate))}
+});
+document.addEventListener('input',e=>{const x=e.target;if(x.id==='custQ'){custQ=x.value;const p=x.selectionStart;render();const n=$('custQ');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='loginF'){$('lgErr').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPw').value});if(error)$('lgErr').textContent=t('badLogin');return}
+  if(f.id==='newPwF'){const{error}=await sb.auth.updateUser({password:$('npPw').value});if(error){$('npErr').textContent=error.message;return}toast(t('pwSaved'));$('newPwF').hidden=true;start();return}
+  if(f.id==='replyF'){const v=$('replyIn').value.trim();if(!v)return;const[cid,ch]=openConv.split('|');await mutate(sb.from('messages').insert({business_id:S.biz.id,customer_id:cid==='?'?null:cid,channel:ch,direction:'out',sender:'human',body:v}));return}
+  if(f.id==='noteF'){const v=$('noteIn').value.trim();if(!v)return;await mutate(sb.from('customer_notes').insert({business_id:S.biz.id,customer_id:openCust,body:v,verified:true}));return}
+  if(f.id==='addSvcF'){await mutate(sb.from('services').insert({business_id:S.biz.id,name:$('nsName').value.trim(),duration_min:+$('nsDur').value,price_minor:Math.round(+$('nsPrice').value*100)}));return}
+  if(f.id==='addStF'){await mutate(sb.from('staff').insert({business_id:S.biz.id,name:$('nstName').value.trim(),commission_pct:+$('nstRate').value}));return}
+  if(f.id==='payF'){const a=by('appts',f.dataset.id),r=recFor(a.id),amt=Math.round(+$('pA').value*100);if(!(amt>0))return;
+    try{await q(sb.from('payments').insert({business_id:S.biz.id,customer_id:a.customer_id,service_record_id:r&&r.id,method:$('pM').value,amount_minor:amt}));$('dlg').close();toast(t('saved'));await refresh()}catch(x){$('pErr').textContent=errMsg(x)}return}
+  if(f.id==='apF'){
+    $('fErr').textContent='';let c=$('fC').value;const sv=by('services',$('fS').value),st=$('fT').value,d=$('fD').value,h=$('fH').value;
+    if(!sv.id||!st){$('fErr').textContent=t('service')+' / '+t('staff');return}
+    try{
+      if(c==='__new'){const n=$('fN').value.trim();if(!n){$('fErr').textContent=t('name');return}
+        const row=await q(sb.from('customers').insert({business_id:S.biz.id,name:n,phone:$('fP').value.trim()||null}).select().single());c=row.id}
+      const s0=toISO(d,h);
+      await q(sb.from('appointments').insert({business_id:S.biz.id,customer_id:c,staff_id:st,service_id:sv.id,starts_at:s0,ends_at:new Date(new Date(s0).getTime()+sv.duration_min*6e4).toISOString(),status:'confirmed',channel:'panel'}));
+      $('dlg').close();day=d;toast(t('saved'));await refresh();
+    }catch(x){$('fErr').textContent=errMsg(x)}return}
+  if(f.id==='asForm'){const v=$('asIn').value.trim();if(!v)return;$('asIn').value='';log(esc(v),1);const r=parse(v);
+    if(r.info)log(esc(r.info));else{pending=r;log(`${esc(r.desc)}<br><b>${t('asConfirm')}</b><div class="row" style="margin-top:6px"><button class="b s ok" data-cmd="yes">${t('apply')}</button><button class="b s" data-cmd="no">${t('dont')}</button></div>`)}}
+});
+$('lgForgot').onclick=async()=>{const em=$('lgEmail').value.trim();if(!em){$('lgErr').textContent=t('needEmail');return}
+  const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('lgErr').textContent=error?error.message:t('resetSent')};
+$('fab').onclick=()=>{const a=$('asst');a.classList.toggle('on');if(a.classList.contains('on')){if(!$('asLog').children.length)log(esc(t('asHello')));$('asIn').focus()}};
+$('asClose').onclick=()=>$('asst').classList.remove('on');
+const setLang=l=>{L=l;try{localStorage.setItem('zekri-lang',L)}catch(x){}$('asLog').innerHTML='';render()};
+$('lTr').onclick=()=>setLang('tr');$('lFa').onclick=()=>setLang('fa');
+$('logout').onclick=async()=>{await sb.auth.signOut()};
+addEventListener('hashchange',()=>{view=location.hash.slice(1)||'home';render()});
+
+let recovering=false;
+function showLogin(){$('app').hidden=true;$('fab').hidden=true;$('auth').hidden=false;$('loginF').hidden=recovering;$('newPwF').hidden=!recovering;i18nStatic()}
+async function start(){
+  $('auth').hidden=true;$('app').hidden=false;$('fab').hidden=false;$('main').innerHTML=`<p>${t('loading')}</p>`;i18nStatic();
+  try{if(!await load()){$('main').innerHTML=`<p class="err">${t('noBiz')}</p>`;return}}catch(e){$('main').innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+  render();
+}
+sb.auth.onAuthStateChange((ev,session)=>{
+  if(ev==='PASSWORD_RECOVERY'){recovering=true;showLogin();return}
+  if(recovering)return;
+  if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))start();
+  else if(!session)showLogin();
+});
+}
+</script>
+</body>
+</html>
